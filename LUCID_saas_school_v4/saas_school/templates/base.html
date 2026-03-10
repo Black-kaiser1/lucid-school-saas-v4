@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{% block title %}Lucid School{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:{{ school.primary_color if school else '#1B4332' }};
+  --s:{{ school.secondary_color if school else '#D4A017' }};
+  --mint:#95D5B2;--light:#F0FBF4;--white:#fff;--dark:#1A1A2E;--muted:#64748B;
+  --red:#B71C1C;--blue:#1565C0;--orange:#E65100;--sidebar:240px;--r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f4f7f5;color:var(--dark);display:flex;min-height:100vh}
+/* Sidebar */
+.sb{width:var(--sidebar);background:var(--p);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(149,213,178,.2)}
+.sb-logo .brand{font-family:'Playfair Display',serif;font-size:17px;color:#fff;line-height:1.1;display:flex;align-items:center;gap:10px}
+.sb-logo .brand .icon{width:34px;height:34px;background:var(--s);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:var(--p);flex-shrink:0}
+.sb-school{padding:10px 16px;font-size:11px;color:var(--mint);border-bottom:1px solid rgba(149,213,178,.15);line-height:1.6}
+.sb-school strong{color:#fff;font-size:12px}
+nav{padding:10px 0;flex:1}
+.nav-section{padding:6px 16px 3px;font-size:9px;color:rgba(149,213,178,.5);text-transform:uppercase;letter-spacing:2px;font-weight:600;margin-top:6px}
+nav a{display:flex;align-items:center;gap:9px;padding:9px 16px;color:rgba(255,255,255,.72);text-decoration:none;font-size:12.5px;font-weight:500;transition:.15s;border-left:3px solid transparent}
+nav a:hover{background:rgba(149,213,178,.1);color:#fff}
+nav a.active{background:rgba(149,213,178,.15);color:#fff;border-left-color:var(--s)}
+nav a .ico{font-size:15px;width:18px;text-align:center}
+.sb-foot{padding:12px 16px;border-top:1px solid rgba(149,213,178,.15);font-size:10px;color:rgba(149,213,178,.55);line-height:1.6}
+.sb-foot strong{color:var(--s)}
+/* Main */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar h1{font-size:17px;font-weight:600;color:var(--dark)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.user-pill{display:flex;align-items:center;gap:7px;padding:6px 12px;background:var(--light);border-radius:20px;font-size:12px;font-weight:500;color:var(--dark)}
+.user-pill .dot{width:8px;height:8px;border-radius:50%;background:#22C55E}
+.content{padding:22px 24px;flex:1}
+/* Cards */
+.card{background:#fff;border-radius:var(--r);border:1px solid #e2e8f0;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card-title{font-size:13px;font-weight:600;color:var(--p);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+.stat{background:#fff;border-radius:var(--r);border:1px solid #e2e8f0;padding:16px;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.stat .num{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--p);line-height:1}
+.stat .lbl{font-size:11px;color:var(--muted);margin-top:4px}
+.stat .bar{position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--s)}
+/* Table */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:var(--p);color:#fff;padding:9px 11px;text-align:left;font-weight:600;font-size:11.5px}
+tbody tr{border-bottom:1px solid #f0f4f2}
+tbody tr:hover{background:#f8fff9}
+tbody td{padding:8px 11px;vertical-align:middle}
+/* Forms */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fg label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg select,.fg textarea{padding:8px 11px;border:1.5px solid #e2e8f0;border-radius:7px;font-size:13px;font-family:'DM Sans',sans-serif;transition:.15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 3px rgba(27,67,50,.1)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;text-decoration:none;transition:.15s;font-family:'DM Sans',sans-serif}
+.btn-p{background:var(--p);color:#fff}.btn-p:hover{opacity:.88}
+.btn-s{background:var(--s);color:var(--dark)}.btn-s:hover{opacity:.88}
+.btn-o{background:transparent;border:1.5px solid var(--p);color:var(--p)}.btn-o:hover{background:var(--light)}
+.btn-r{background:var(--red);color:#fff}.btn-r:hover{opacity:.88}
+.btn-sm{padding:4px 10px;font-size:11.5px}
+/* Badges */
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10.5px;font-weight:600}
+.bg{background:#DCEDC8;color:#1B5E20}.bb{background:#E3F2FD;color:#1565C0}
+.bo{background:#FFF3E0;color:#E65100}.br{background:#FFCDD2;color:#B71C1C}
+.bk{background:#F5F5F5;color:#757575}.bgold{background:#FFF8E1;color:#D4A017}
+/* Alerts */
+.alert{padding:9px 14px;border-radius:7px;margin-bottom:14px;font-size:13px;display:flex;align-items:center;gap:8px}
+.alert-success{background:#DCEDC8;color:#1B5E20;border-left:4px solid #1B5E20}
+.alert-error{background:#FFCDD2;color:#B71C1C;border-left:4px solid #B71C1C}
+.alert-info{background:#E3F2FD;color:#1565C0;border-left:4px solid #1565C0}
+/* Filter bar */
+.fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;background:var(--light);border-radius:var(--r);border:1px solid var(--mint);margin-bottom:14px}
+.fbar select,.fbar input[type=text]{padding:6px 9px;border:1.5px solid #d1e8d8;border-radius:7px;font-size:12.5px;background:#fff;font-family:'DM Sans',sans-serif}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+/* Responsive */
+@media(max-width:768px){.sb{transform:translateX(-100%)}.main{margin-left:0}.stats-grid{grid-template-columns:1fr 1fr}}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="brand">
+      {% if school and school.logo_path %}
+      <img src="/uploads/logos/{{ school.logo_path }}"
+           style="width:34px;height:34px;border-radius:8px;object-fit:contain;background:var(--s);flex-shrink:0"
+           onerror="this.style.display='none'">
+      {% else %}
+      <div class="icon">{{ school.name[:1] if school else 'L' }}</div>
+      {% endif %}
+      <div>
+        <div>{{ school.short_name if school else 'Lucid School' }}</div>
+        <div style="font-family:'DM Sans',sans-serif;font-size:9px;color:var(--mint);font-weight:400">Management System</div>
+      </div>
+    </div>
+  </div>
+  {% if school %}
+  <div class="sb-school">
+    <strong>{{ school.name }}</strong><br>
+    Term {{ school.current_term }} &nbsp;·&nbsp; {{ school.current_year }}<br>
+    <span class="badge bg" style="margin-top:3px;display:inline-block">{{ school.subscription_plan|title }}</span>
+  </div>
+  {% endif %}
+  <nav>
+    {% if session.get('platform_admin') %}
+    <div class="nav-section">Platform</div>
+    <a href="{{ url_for('platform_dashboard') }}" class="{% if request.endpoint=='platform_dashboard' %}active{% endif %}">
+      <span class="ico">🌐</span> All Schools
+    </a>
+    <a href="{{ url_for('add_school') }}" class="{% if request.endpoint=='add_school' %}active{% endif %}">
+      <span class="ico">➕</span> Add School
+    </a>
+    <a href="{{ url_for('platform_payments') }}" class="{% if request.endpoint=='platform_payments' %}active{% endif %}"
+       style="position:relative">
+      <span class="ico">💳</span> Payments
+    </a>
+    <a href="{{ url_for('payment_settings') }}" class="{% if request.endpoint=='payment_settings' %}active{% endif %}">
+      <span class="ico">⚙️</span> Pricing & Accounts
+    </a>
+    {% if session.get('impersonating') %}
+    <a href="{{ url_for('logout') }}"><span class="ico">🔙</span> Exit School</a>
+    {% endif %}
+    {% endif %}
+
+    {% if session.get('role') == 'teacher' %}
+    {# ── TEACHER PORTAL NAV ─────────────────────────────────────── #}
+    <div class="nav-section">My Classroom</div>
+    <a href="{{ url_for('school_dashboard') }}" class="{% if request.endpoint=='school_dashboard' %}active{% endif %}">
+      <span class="ico">📊</span> Dashboard
+    </a>
+    <a href="{{ url_for('students') }}" class="{% if 'student' in request.endpoint %}active{% endif %}">
+      <span class="ico">👨‍🎓</span> My Students
+    </a>
+    <a href="{{ url_for('scores') }}" class="{% if request.endpoint=='scores' %}active{% endif %}">
+      <span class="ico">📝</span> Enter Scores
+    </a>
+    <a href="{{ url_for('remarks_page') }}" class="{% if request.endpoint=='remarks_page' %}active{% endif %}">
+      <span class="ico">💬</span> Remarks
+    </a>
+    <a href="{{ url_for('timetable') }}" class="{% if request.endpoint=='timetable' %}active{% endif %}">
+      <span class="ico">📅</span> Timetable
+    </a>
+    <a href="{{ url_for('analytics') }}" class="{% if request.endpoint=='analytics' %}active{% endif %}">
+      <span class="ico">📈</span> Analytics
+    </a>
+    <a href="{{ url_for('reports') }}" class="{% if 'report' in request.endpoint %}active{% endif %}">
+      <span class="ico">📄</span> Report Cards
+    </a>
+    {% else %}
+    {# ── ADMIN / PLATFORM NAV ───────────────────────────────────── #}
+    <div class="nav-section">School</div>
+    <a href="{{ url_for('school_dashboard') }}" class="{% if request.endpoint=='school_dashboard' %}active{% endif %}">
+      <span class="ico">📊</span> Dashboard
+    </a>
+    <a href="{{ url_for('students') }}" class="{% if 'student' in request.endpoint %}active{% endif %}">
+      <span class="ico">👨‍🎓</span> Students
+    </a>
+    <a href="{{ url_for('subjects_page') }}" class="{% if request.endpoint=='subjects_page' %}active{% endif %}">
+      <span class="ico">📚</span> Subjects
+    </a>
+    <a href="{{ url_for('scores') }}" class="{% if request.endpoint=='scores' %}active{% endif %}">
+      <span class="ico">📝</span> Scores & Grades
+    </a>
+    <a href="{{ url_for('remarks_page') }}" class="{% if request.endpoint=='remarks_page' %}active{% endif %}">
+      <span class="ico">💬</span> Remarks
+    </a>
+    <a href="{{ url_for('fees') }}" class="{% if request.endpoint=='fees' %}active{% endif %}">
+      <span class="ico">💰</span> Fee Management
+    </a>
+    <a href="{{ url_for('timetable') }}" class="{% if request.endpoint=='timetable' %}active{% endif %}">
+      <span class="ico">📅</span> Timetable
+    </a>
+    <a href="{{ url_for('analytics') }}" class="{% if request.endpoint=='analytics' %}active{% endif %}">
+      <span class="ico">📈</span> Analytics
+    </a>
+    <a href="{{ url_for('reports') }}" class="{% if 'report' in request.endpoint %}active{% endif %}">
+      <span class="ico">📄</span> Reports & Email
+    </a>
+    {% if session.get('role')=='school_admin' or session.get('platform_admin') %}
+    <div class="nav-section">Admin</div>
+    <a href="{{ url_for('teachers') }}" class="{% if request.endpoint=='teachers' %}active{% endif %}">
+      <span class="ico">👩‍🏫</span> Teachers
+    </a>
+    <a href="{{ url_for('bulk_ops') }}" class="{% if request.endpoint=='bulk_ops' %}active{% endif %}">
+      <span class="ico">⚡</span> Bulk Operations
+    </a>
+    <a href="{{ url_for('subscription_page') }}" class="{% if request.endpoint=='subscription_page' %}active{% endif %}">
+      <span class="ico">💳</span> Subscription
+    </a>
+    <a href="{{ url_for('school_settings') }}" class="{% if request.endpoint=='school_settings' %}active{% endif %}">
+      <span class="ico">⚙️</span> Settings
+    </a>
+    {% endif %}
+    {% endif %}
+    {% if session.get('role') == 'teacher' %}
+    <div style="margin:8px 12px 0;background:rgba(149,213,178,.12);border:1px solid rgba(149,213,178,.3);border-radius:8px;padding:8px 10px;font-size:11px;color:rgba(255,255,255,.7)">
+      <div style="font-weight:700;color:#95D5B2;margin-bottom:2px">🏫 Teacher Portal</div>
+      {% if session.get('assigned_class_ids') %}
+        Restricted to your assigned class
+      {% else %}
+        <span style="color:#FFCC80">⚠️ No class assigned yet</span>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div style="margin-top:10px">
+      {% if session.get('user_id') %}
+      <a href="{{ url_for('change_password') }}" class="{% if request.endpoint=='change_password' %}active{% endif %}">
+        <span class="ico">🔑</span> Change Password
+      </a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}"><span class="ico">🚪</span> Logout</a>
+    </div>
+  </nav>
+  <div class="sb-foot">
+    <strong>Lucid IT Hub</strong><br>
+    0542 361 753 / 0207 923 981<br>
+    <span style="color:rgba(149,213,178,.4)">SaaS v2.0</span>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+    <div class="topbar-right">
+      {% if session.get('impersonating') %}
+      <span class="badge bo">👁️ Impersonating</span>
+      {% endif %}
+      <div class="user-pill">
+        <div class="dot"></div>
+        {{ session.get('full_name') or session.get('username','User') }}
+        <span class="badge bk" style="font-size:9px">{{ session.get('role','admin')|replace('_',' ')|title }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
